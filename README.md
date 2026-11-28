@@ -9,11 +9,13 @@ Tableau de bord web de la coopérative de transport Kofia Trans. Il consomme l'A
 
 - **Connexion sécurisée** : authentification par jeton JWT auprès de l'API, session conservée jusqu'à expiration,
   déconnexion automatique si le jeton expire. Bouton « Essayer la démo » pour un compte en lecture seule.
-- **Rôles** : un administrateur peut créer, modifier et annuler des courses ; le compte de démonstration ne peut que consulter.
+- **Rôles** : un administrateur peut créer, modifier, annuler et supprimer courses, chauffeurs et véhicules ; le compte de démonstration ne peut que consulter.
 - **Tableau de bord** : chiffre d'affaires, commission de la coopérative (15 %), courses et distance de la période,
   meilleur chauffeur, chiffre d'affaires par chauffeur et évolution mensuelle.
-- **Courses** : recherche, filtres par chauffeur, période et statut ; création, modification, annulation et rétablissement.
-- **Chauffeurs** : statistiques de chaque chauffeur et fiche détaillée (revenus par période, historique, graphique mensuel).
+- **Courses** : recherche, filtres par chauffeur, période et statut, pagination ; création, modification, annulation, rétablissement et suppression (avec confirmation).
+- **Chauffeurs** : liste complète (y compris sans course), ajout, modification et suppression ; statistiques et fiche détaillée (revenus par période, historique, graphique mensuel).
+- **Véhicules** : flotte avec immatriculation, type, capacité et nombre de courses ; ajout, modification et suppression.
+- Un chauffeur ou un véhicule encore utilisé par des courses ne peut pas être supprimé (message de l'API).
 - Thème clair / sombre, interface responsive (barre latérale sur ordinateur, navigation en bas sur mobile).
 - Message d'attente quand l'API hébergée gratuitement se réveille.
 
@@ -77,5 +79,5 @@ src/
 ├── auth/         # Session, contexte d'authentification, garde de routes
 ├── components/   # Layout, composants d'interface, graphiques, formulaire
 ├── lib/          # Formatage, périodes, agrégations
-└── pages/        # Connexion, tableau de bord, courses, chauffeurs
+└── pages/        # Connexion, tableau de bord, courses, chauffeurs, véhicules
 ```
