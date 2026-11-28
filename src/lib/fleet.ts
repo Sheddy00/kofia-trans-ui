@@ -1,19 +1,6 @@
-import type { DriverRef, Trip, VehicleRef } from '../api/types'
+import type { Trip } from '../api/types'
 
 export const COOPERATIVE_RATE = 0.15
-
-/** The API has no driver/vehicle listing endpoint, so both are derived from the trips. */
-export function deriveDrivers(trips: Trip[]): DriverRef[] {
-  const byId = new Map<string, DriverRef>()
-  for (const trip of trips) byId.set(trip.driver.id, trip.driver)
-  return [...byId.values()].sort((a, b) => a.name.localeCompare(b.name, 'fr'))
-}
-
-export function deriveVehicles(trips: Trip[]): VehicleRef[] {
-  const byId = new Map<string, VehicleRef>()
-  for (const trip of trips) byId.set(trip.vehicle.id, trip.vehicle)
-  return [...byId.values()].sort((a, b) => a.plateNumber.localeCompare(b.plateNumber))
-}
 
 /** Next free identifier of the form `<prefix>-NNN` (t-017, d-006, v-005). */
 export function nextId(prefix: string, ids: string[]): string {
