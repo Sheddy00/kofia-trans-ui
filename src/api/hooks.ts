@@ -1,6 +1,6 @@
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, ApiError } from './client'
-import type { Period, TripFilters, TripStatus, TripUpsertRequest } from './types'
+import type { DriverUpsertRequest, Period, TripFilters, TripStatus, TripUpsertRequest, VehicleUpsertRequest } from './types'
 
 export function useTrips(filters: TripFilters = {}, enabled = true) {
   return useQuery({
@@ -66,3 +66,29 @@ export function useUpdateTripStatus() {
     onSuccess: () => queryClient.invalidateQueries(),
   })
 }
+
+export function useDrivers() {
+  return useQuery({ queryKey: ['drivers'], queryFn: api.drivers })
+}
+
+export function useVehicles() {
+  return useQuery({ queryKey: ['vehicles'], queryFn: api.vehicles })
+}
+
+/** Every write invalidates all queries: trips, drivers, vehicles and statistics depend on each other. */
+function useWrite<TArgs>(mutationFn: (args: TArgs) => Promise<unknown>) {
+  const queryClient = useQueryClient()
+  return useMutation({ mutationFn, onSuccess: () => queryClient.invalidateQueries() })
+}
+
+export const useDeleteTrip = () => useWrite((tripId: string) => api.deleteTrip(tripId))
+
+export const useUpsertDriver = () =>
+  useWrite(({ driverId, body }: { driverId: string; body: DriverUpsertRequest }) => api.upsertDriver(driverId, body))
+
+export const useDeleteDriver = () => useWrite((driverId: string) => api.deleteDriver(driverId))
+
+export const useUpsertVehicle = () =>
+  useWrite(({ vehicleId, body }: { vehicleId: string; body: VehicleUpsertRequest }) => api.upsertVehicle(vehicleId, body))
+
+export const useDeleteVehicle = () => useWrite((vehicleId: string) => api.deleteVehicle(vehicleId))
