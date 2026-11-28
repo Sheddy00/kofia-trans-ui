@@ -80,3 +80,32 @@ export interface LoginResponse {
   expiresAt: string
   user: User
 }
+
+export type LicenseCategory = 'B' | 'C' | 'D'
+export type VehicleType = 'FOURGON' | 'CAMION' | 'BENNE'
+
+export interface Driver {
+  id: string
+  name: string
+  licenseCategory: LicenseCategory
+  affiliationDate: string
+}
+
+export interface DriverUpsertRequest {
+  name: string
+  licenseCategory: LicenseCategory
+  affiliationDate: string
+}
+
+export interface Vehicle {
+  id: string
+  plateNumber: string
+  type: VehicleType
+  capacityTons: number
+}
+
+export interface VehicleUpsertRequest {
+  plateNumber: string
+  type: VehicleType
+  capacityTons: number
+}

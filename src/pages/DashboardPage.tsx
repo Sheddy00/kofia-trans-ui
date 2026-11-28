@@ -1,14 +1,14 @@
 import { Ban, Banknote, CheckCircle2, Landmark, Route as RouteIcon, Trophy } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import { useDriversRevenue, useTopEarningDriver, useTrips } from '../api/hooks'
+import { useDrivers, useDriversRevenue, useTopEarningDriver, useTrips } from '../api/hooks'
 import type { Period } from '../api/types'
 import { RevenueBarChart } from '../components/charts'
 import { PeriodPicker } from '../components/PeriodPicker'
 import { TripList } from '../components/TripList'
 import { Card, CardHeader, EmptyState, ErrorState, PageHeader, Skeleton, SlowServerNotice, StatCard } from '../components/ui'
 import { monthlyRevenue } from '../lib/aggregate'
-import { byDateDesc, deriveDrivers, isCompleted } from '../lib/fleet'
+import { byDateDesc, isCompleted } from '../lib/fleet'
 import { formatAriary, formatKm, formatNumber, initials } from '../lib/format'
 import { isInPeriod, latestMonthPeriod, periodLabel } from '../lib/period'
 
@@ -18,7 +18,8 @@ export function DashboardPage() {
   const [selected, setSelected] = useState<Period | null>(null)
   const period = selected ?? (tripsQuery.data ? latestMonthPeriod(trips) : null)
 
-  const drivers = useMemo(() => deriveDrivers(trips), [trips])
+  const driversQuery = useDrivers()
+  const drivers = useMemo(() => driversQuery.data ?? [], [driversQuery.data])
   const revenueQueries = useDriversRevenue(
     drivers.map((driver) => driver.id),
     period,

@@ -1,6 +1,8 @@
 import { getSession, SESSION_EXPIRED_EVENT, setSession } from '../auth/session'
 import type {
+  Driver,
   DriverStatistics,
+  DriverUpsertRequest,
   LoginResponse,
   Revenue,
   TopEarningDriver,
@@ -9,6 +11,8 @@ import type {
   TripStatus,
   TripUpsertRequest,
   User,
+  Vehicle,
+  VehicleUpsertRequest,
 } from './types'
 
 const API_URL = (import.meta.env.VITE_API_URL ?? 'http://localhost:8081').replace(/\/$/, '')
@@ -81,6 +85,22 @@ export const api = {
 
   upsertTrip: (tripId: string, body: TripUpsertRequest) =>
     request<Trip>(`/trips/${segment(tripId)}`, { method: 'PUT', body: JSON.stringify(body) }),
+
+  deleteTrip: (tripId: string) => request<null>(`/trips/${segment(tripId)}`, { method: 'DELETE' }),
+
+  drivers: () => request<Driver[]>('/drivers'),
+
+  upsertDriver: (driverId: string, body: DriverUpsertRequest) =>
+    request<Driver>(`/drivers/${segment(driverId)}`, { method: 'PUT', body: JSON.stringify(body) }),
+
+  deleteDriver: (driverId: string) => request<null>(`/drivers/${segment(driverId)}`, { method: 'DELETE' }),
+
+  vehicles: () => request<Vehicle[]>('/vehicles'),
+
+  upsertVehicle: (vehicleId: string, body: VehicleUpsertRequest) =>
+    request<Vehicle>(`/vehicles/${segment(vehicleId)}`, { method: 'PUT', body: JSON.stringify(body) }),
+
+  deleteVehicle: (vehicleId: string) => request<null>(`/vehicles/${segment(vehicleId)}`, { method: 'DELETE' }),
 
   updateTripStatus: (tripId: string, status: TripStatus) =>
     request<Trip>(`/trips/${segment(tripId)}/status`, { method: 'PUT', body: JSON.stringify({ status }) }),

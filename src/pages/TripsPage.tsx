@@ -1,18 +1,22 @@
-import { Eye, Pencil, Plus, RotateCcw, Search, XCircle } from 'lucide-react'
+import { Eye, Pencil, Plus, RotateCcw, Search, Trash2, XCircle } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { useTrips, useUpdateTripStatus } from '../api/hooks'
+import { useDeleteTrip, useDrivers, useTrips, useUpdateTripStatus, useVehicles } from '../api/hooks'
 import { useCanEdit } from '../auth/useAuth'
 import type { Trip, TripStatus } from '../api/types'
+import { ConfirmDialog } from '../components/ConfirmDialog'
 import { Modal } from '../components/Modal'
+import { Pagination } from '../components/Pagination'
 import { useToast } from '../components/Toast'
 import { TripForm } from '../components/TripForm'
 import { TripList } from '../components/TripList'
 import { Button, Card, EmptyState, ErrorState, PageHeader, Skeleton, SlowServerNotice, inputClass } from '../components/ui'
 import { cx } from '../lib/cx'
 import { errorMessage } from '../lib/errors'
-import { byDateDesc, deriveDrivers, deriveVehicles, nextTripId } from '../lib/fleet'
+import { byDateDesc, nextTripId } from '../lib/fleet'
 import { formatAriary } from '../lib/format'
+
+const PAGE_SIZE = 10
 
 const STATUS_FILTERS: Array<{ value: TripStatus | 'ALL'; label: string }> = [
   { value: 'ALL', label: 'Toutes' },
@@ -28,6 +32,7 @@ export function TripsPage() {
   const [status, setStatus] = useState<TripStatus | 'ALL'>('ALL')
   const [search, setSearch] = useState('')
   const [editing, setEditing] = useState<Trip | 'new' | null>(null)
+  const [deleting, setDeleting] = useState<Trip | null>(null)
 
   const periodIncomplete = Boolean(from) !== Boolean(to)
   const allTrips = useTrips()
@@ -40,8 +45,11 @@ export function TripsPage() {
   const canEdit = useCanEdit()
 
   const all = useMemo(() => allTrips.data ?? [], [allTrips.data])
-  const drivers = useMemo(() => deriveDrivers(all), [all])
-  const vehicles = useMemo(() => deriveVehicles(all), [all])
+  const driversQuery = useDrivers()
+  const vehiclesQuery = useVehicles()
+  const drivers = useMemo(() => driversQuery.data ?? [], [driversQuery.data])
+  const vehicles = useMemo(() => vehiclesQuery.data ?? [], [vehiclesQuery.data])
+  const deleteTrip = useDeleteTrip()
 
   const visible = useMemo(() => {
     const term = search.trim().toLowerCase()
@@ -58,6 +66,26 @@ export function TripsPage() {
   }, [filtered.data, status, search])
 
   const total = visible.filter((trip) => trip.status === 'COMPLETED').reduce((sum, trip) => sum + trip.billedAmount, 0)
+
+  // Back to the first page whenever the filters change.
+  const filterKey = JSON.stringify([driverId, from, to, status, search])
+  const [pageState, setPageState] = useState({ key: filterKey, page: 0 })
+  if (pageState.key !== filterKey) {
+    // Adjusting state during render (React's recommended pattern for derived resets): any filter change restarts at page 1.
+    setPageState({ key: filterKey, page: 0 })
+  }
+  const pageCount = Math.max(1, Math.ceil(visible.length / PAGE_SIZE))
+  const page = pageState.key === filterKey ? Math.min(pageState.page, pageCount - 1) : 0
+  const pageTrips = visible.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE)
+
+  const confirmDelete = () => {
+    if (!deleting) return
+    deleteTrip.mutate(deleting.id, {
+      onSuccess: () => notify('success', `Course ${deleting.id} supprimée`),
+      onError: (error) => notify('error', errorMessage(error)),
+      onSettled: () => setDeleting(null),
+    })
+  }
 
   const setParam = (key: string, value: string) => {
     const next = new URLSearchParams(params)
@@ -192,7 +220,7 @@ export function TripsPage() {
               </span>
             </div>
             <TripList
-              trips={visible}
+              trips={pageTrips}
               actions={canEdit ? (trip) => (
                 <>
                   <Button variant="ghost" size="sm" onClick={() => setEditing(trip)} aria-label={`Modifier ${trip.id}`}>
@@ -209,8 +237,18 @@ export function TripsPage() {
                     {trip.status === 'COMPLETED' ? <XCircle className="size-4" aria-hidden /> : <RotateCcw className="size-4" aria-hidden />}
                     <span className="md:sr-only">{trip.status === 'COMPLETED' ? 'Annuler' : 'Rétablir'}</span>
                   </Button>
+                  <Button variant="danger" size="sm" onClick={() => setDeleting(trip)} aria-label={`Supprimer ${trip.id}`}>
+                    <Trash2 className="size-4" aria-hidden />
+                    <span className="md:sr-only">Supprimer</span>
+                  </Button>
                 </>
               ) : undefined}
+            />
+            <Pagination
+              page={page}
+              pageSize={PAGE_SIZE}
+              total={visible.length}
+              onChange={(next) => setPageState({ key: filterKey, page: next })}
             />
           </>
         )}
@@ -231,6 +269,17 @@ export function TripsPage() {
           onDone={() => setEditing(null)}
         />
       </Modal>
+
+      <ConfirmDialog
+        open={deleting !== null}
+        title="Supprimer la course"
+        pending={deleteTrip.isPending}
+        onConfirm={confirmDelete}
+        onClose={() => setDeleting(null)}
+      >
+        Supprimer la course <strong>{deleting?.id}</strong> ({deleting?.departureCity} → {deleting?.arrivalCity}) ? Cette action est
+        définitive ; pour la garder dans l'historique, annulez-la plutôt.
+      </ConfirmDialog>
     </>
   )
 }

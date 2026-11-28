@@ -1,4 +1,4 @@
-import { LayoutDashboard, LogOut, Route as RouteIcon, Truck, Users, type LucideIcon } from 'lucide-react'
+import { Bus, LayoutDashboard, LogOut, Route as RouteIcon, Truck, Users, type LucideIcon } from 'lucide-react'
 import { Suspense } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import { ThemeToggle } from './ThemeToggle'
@@ -11,6 +11,7 @@ const NAV: Array<{ to: string; label: string; icon: LucideIcon; end?: boolean }>
   { to: '/', label: 'Tableau de bord', icon: LayoutDashboard, end: true },
   { to: '/trips', label: 'Courses', icon: RouteIcon },
   { to: '/drivers', label: 'Chauffeurs', icon: Users },
+  { to: '/vehicles', label: 'Véhicules', icon: Bus },
 ]
 
 function Logo() {
@@ -128,7 +129,7 @@ export function Layout() {
       </main>
 
       {/* Mobile bottom navigation */}
-      <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-3 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden dark:border-slate-800 dark:bg-slate-900/95">
+      <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden dark:border-slate-800 dark:bg-slate-900/95">
         {NAV.map(({ to, label, icon: Icon, end }) => (
           <NavLink
             key={to}
